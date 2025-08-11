@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Entrepreneurship Quiz — 50 Questions</title>
+<style>
+  body { font-family: Inter, Arial, sans-serif; max-width: 900px; margin: 24px auto; background:#f7fafc; color:#111; }
+  h1 { text-align:center; margin-bottom:8px; }
+  .meta { text-align:center; margin-bottom:18px; color:#555; }
+  .question { background:#fff; padding:12px 14px; border-radius:10px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,0.06); }
+  .q-title { font-weight:600; margin-bottom:8px; }
+  .enum-input { display:block; margin:6px 0; width:70%; padding:8px; border-radius:6px; border:1px solid #d1d5db; }
+  .small { font-size:13px; color:#555; }
+  button { background:#0ea5a4; color:white; border:none; padding:10px 16px; font-weight:600; border-radius:8px; cursor:pointer; }
+  .result { margin-top:18px; padding:12px; background:#fff; border-radius:10px; box-shadow:0 1px 3px rgba(0,0,0,0.06); }
+  .correct { color: #047857; font-weight:700; }
+  .incorrect { color: #b91c1c; font-weight:700; }
+  .answer-line { margin-top:8px; font-size:14px; }
+  .muted { color:#374151; }
+  .score { font-size:20px; font-weight:800; }
+  .perq-points { font-weight:700; margin-left:8px; color:#0f172a; }
+  input[type="text"] { font-size:14px; }
+  label.option { display:block; margin:6px 0; cursor:pointer; }
+  .correct-answer { margin-top:6px; color:#1e293b; font-size:13px; }
+</style>
+</head>
+<body>
+
+<h1>A10 and others na nahihirapan, i gotchu</h1>
+<div class="meta">Answer all questions then press Submit. Enumeration boxes are separate — order doesn't matter. Partial credit awarded on enumerations.</div>
+
+<form id="quizForm"></form>
+
+<div style="text-align:center; margin:14px 0;">
+  <button id="submitBtn">Submit Quiz</button>
+  <button id="resetBtn" style="margin-left:10px; background:#f97316;">Reset</button>
+</div>
+
+<div id="summary" class="result" aria-live="polite" style="display:none"></div>
+
+<script>
+/* ========== Quiz data: 50 questions (from your notes) ========== */
+const questions = [
+  /* 1-30: mix of MC / TF / ID */
+  { type:"mc", text:"1. Which of the following is NOT a relevance of entrepreneurship?", options:["Development of Managerial Capabilities","Creation of Organizations","Improving standard of living","Means of Economic Development"], answer:"Improving standard of living" },
+  { type:"mc", text:"2. The word 'entreprendre' means:", options:["To innovate","To undertake","To manage","To sell"], answer:"To undertake" },
+  { type:"mc", text:"3. Which is a personality factor in entrepreneurship?", options:["Profit potential","Perseverance","Creditors","Price skimming"], answer:"Perseverance" },
+  { type:"mc", text:"4. Which is NOT an environmental factor in entrepreneurship?", options:["Climate","Wildlife","Initiative","Political forces"], answer:"Initiative" },
+  { type:"mc", text:"5. Which of the following is a core competency of entrepreneurship?", options:["Initiative","Risk bearing","Supplier relationship","Penetration pricing"], answer:"Risk bearing" },
+  { type:"mc", text:"6. Which is a job opportunity for entrepreneurs?", options:["Business Consultant","Astronaut","Mechanic","Fisherman"], answer:"Business Consultant" },
+  { type:"mc", text:"7. Entrepreneurial Mind Frame is:", options:["Passion and drive to take risks","Seeing opportunities instead of problems","Trusting instincts in decision making","Selling products to customers"], answer:"Seeing opportunities instead of problems" },
+  { type:"mc", text:"8. Entrepreneurial Gut Game refers to:", options:["Playing business simulation games","Passion in pursuing business","Intuition in decision-making","Risk management"], answer:"Intuition in decision-making" },
+  { type:"mc", text:"9. Entrepreneurial Heart Flame means:", options:["Caring for employees","Passion and drive to pursue business despite risks","Calculating costs","Selling products"], answer:"Passion and drive to pursue business despite risks" },
+  { type:"mc", text:"10. Which is NOT part of the physical environment?", options:["Climate","Natural resources","Competitors","Wildlife"], answer:"Competitors" },
+
+  { type:"mc", text:"11. Which is a societal environment factor?", options:["Political forces","Suppliers","Competitors","Employees"], answer:"Political forces" },
+  { type:"mc", text:"12. Which is NOT in the industry environment?", options:["Government","Wildlife","Customers","Creditors"], answer:"Wildlife" },
+  { type:"mc", text:"13. Who is part of the Five Forces of Competition Model?", options:["Buyers","Politicians","Scientists","Farmers"], answer:"Buyers" },
+  { type:"mc", text:"14. The statement summarizing why consumers should buy a product is called:", options:["Unique Selling Proposition","Value Proposition","Brand slogan","Product description"], answer:"Value Proposition" },
+  { type:"mc", text:"15. Selling method that focuses on how you sell your product is called:", options:["Value Proposition","Unique Selling Proposition","Brand promise","Service requirement"], answer:"Unique Selling Proposition" },
+  { type:"mc", text:"16. Which is NOT a market segmentation type?", options:["Geographic","Demographic","Technological","Behavioral"], answer:"Technological" },
+  { type:"mc", text:"17. Service requirement is:", options:["Tangible and visible","Intangible but felt","Free","Sold in bulk"], answer:"Intangible but felt" },
+  { type:"mc", text:"18. Tangible things that can be seen by the customer are:", options:["Service requirements","Output requirements","Hidden features","Brand values"], answer:"Output requirements" },
+  { type:"mc", text:"19. Marketing is:", options:["Making advertisements","Satisfying customers’ needs, wants, and expectations continuously","Selling at low prices","Offering free samples"], answer:"Satisfying customers’ needs, wants, and expectations continuously" },
+  { type:"mc", text:"20. Which is NOT a pricing strategy?", options:["Premium pricing","Price skimming","Bundle pricing","Risk pricing"], answer:"Risk pricing" },
+
+  { type:"mc", text:"21. Premium pricing is used when:", options:["You want to sell at lower prices on launch","You have unique goods and set higher prices","You sell multiple products for a lower rate","You want to trigger emotions to buy"], answer:"You have unique goods and set higher prices" },
+  { type:"mc", text:"22. Which strategy sets a high introductory price at launch?", options:["Premium pricing","Penetration pricing","Price skimming","Bundle pricing"], answer:"Price skimming" },
+  { type:"mc", text:"23. Which pricing method sells multiple products for a lower rate?", options:["Bundle pricing","Charm pricing","Premium pricing","Penetration pricing"], answer:"Bundle pricing" },
+  { type:"mc", text:"24. Charm pricing means:", options:["Selling with a free gift","Reducing the price slightly to look cheaper","Setting high prices to look premium","Offering bundle deals"], answer:"Reducing the price slightly to look cheaper" },
+  { type:"mc", text:"25. BOGOF means:", options:["Buy one get one free","Buy only good offers fast","Big offers, great options free","Bonus on good order form"], answer:"Buy one get one free" },
+
+  { type:"mc", text:"26. A game that’s free but charges for extra features uses:", options:["Charm pricing","Freemium pricing","Premium pricing","Price skimming"], answer:"Freemium pricing" },
+  { type:"mc", text:"27. Which is NOT part of the 7Ps of marketing?", options:["Packaging","People","Promotion","Potential"], answer:"Potential" },
+  { type:"mc", text:"28. Positioning in marketing refers to:", options:["How the product is placed physically on a shelf","The perception of the product in the customer’s mind","The number of branches a store has","How employees are trained"], answer:"The perception of the product in the customer’s mind" },
+  { type:"mc", text:"29. Which of the following is a psychological pricing strategy?", options:["Bundle pricing","Penetration pricing","BOGOF","Premium pricing"], answer:"BOGOF" },
+  { type:"mc", text:"30. Which segmentation focuses on customer lifestyles and values?", options:["Geographic","Demographic","Psychological","Behavioral"], answer:"Psychological" },
+
+  /* 31-40: True/False */
+  { type:"tf", text:"31. Entrepreneurship improves the standard of living.", answer:"T" },
+  { type:"tf", text:"32. Risk bearing is an environmental factor in entrepreneurship.", answer:"F" },
+  { type:"tf", text:"33. Competitors are part of the societal environment.", answer:"F" },
+  { type:"tf", text:"34. Value Proposition explains why a customer should buy a product.", answer:"T" },
+  { type:"tf", text:"35. Output requirement is intangible.", answer:"F" },
+  { type:"tf", text:"36. Marketing is only about selling products.", answer:"F" },
+  { type:"tf", text:"37. Penetration pricing means offering lower prices at launch.", answer:"T" },
+  { type:"tf", text:"38. The 7Ps include Product, Price, and Place.", answer:"T" },
+  { type:"tf", text:"39. Freemium pricing is when a product is free forever with no charges.", answer:"F" },
+  { type:"tf", text:"40. Demographic segmentation includes age, gender, and income.", answer:"T" },
+
+  /* 41-50: Identification & Enumeration (IDs 41-45 are identification, 46-50 enumerations) */
+  { type:"id", text:"41. The way an entrepreneur thinks, seeing opportunities instead of problems.", answer:"Entrepreneurial Mind Frame" },
+  { type:"id", text:"42. Intuition in decision-making based on experience.", answer:"Entrepreneurial Gut Game" },
+  { type:"id", text:"43. Passion and drive to pursue business despite risks.", answer:"Entrepreneurial Heart Flame" },
+  { type:"id", text:"44. Selling multiple products for a lower rate.", answer:"Bundle Pricing" },
+  { type:"id", text:"45. Pricing strategy triggered by emotions rather than logic.", answer:"Psychology Pricing" },
+
+  { type:"enum", text:"46. Enumerate the personality factors of entrepreneurship.", answer:["Initiative","Proactive","Problem Solver","Perseverance","Persuasion","A Planner","Risk taker"] },
+  { type:"enum", text:"47. Enumerate the core competencies of entrepreneurship.", answer:["Economic and Dynamic Activity","Innovative","Profit potential","Risk bearing"] },
+  { type:"enum", text:"48. Enumerate the Five Forces of Competition Model.", answer:["Buyers","Potential New Entrants","Rivalry among existing firms","Substitute products","Suppliers"] },
+  { type:"enum", text:"49. Enumerate the types of market segmentation.", answer:["Geographic","Demographic","Psychological","Behavioral"] },
+  { type:"enum", text:"50. Enumerate the 7Ps of marketing.", answer:["Product","Price","Promotions","Place","Packaging","Positioning","People"] }
+];
+
+/* ========== Render form ========== */
+const form = document.getElementById('quizForm');
+
+questions.forEach((q, idx) => {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'question';
+  wrapper.id = 'q-'+idx;
+
+  const title = document.createElement('div');
+  title.className = 'q-title';
+  title.textContent = q.text;
+  wrapper.appendChild(title);
+
+  // create inputs based on type
+  if (q.type === 'mc') {
+    q.options.forEach((opt,i) => {
+      const label = document.createElement('label');
+      label.className = 'option';
+      label.innerHTML = `<input type="radio" name="q${idx}" value="${opt}"> ${opt}`;
+      wrapper.appendChild(label);
+    });
+  } else if (q.type === 'tf') {
+    const t = document.createElement('label');
+    t.className = 'option';
+    t.innerHTML = `<input type="radio" name="q${idx}" value="T"> True`;
+    wrapper.appendChild(t);
+    const f = document.createElement('label');
+    f.className = 'option';
+    f.innerHTML = `<input type="radio" name="q${idx}" value="F"> False`;
+    wrapper.appendChild(f);
+  } else if (q.type === 'id') {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.name = 'q'+idx;
+    input.placeholder = 'Your answer';
+    input.style.padding = '8px';
+    input.style.width = '70%';
+    input.style.borderRadius = '6px';
+    input.style.border = '1px solid #d1d5db';
+    wrapper.appendChild(input);
+  } else if (q.type === 'enum') {
+    const enumDiv = document.createElement('div');
+    enumDiv.className = 'enumeration';
+    q.answer.forEach((_,i) => {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.name = `q${idx}_item_${i}`;
+      input.className = 'enum-input';
+      input.placeholder = `Item ${i+1}`;
+      enumDiv.appendChild(input);
+    });
+    const hint = document.createElement('div');
+    hint.className = 'small muted';
+    hint.textContent = 'Enter each item in its own box. Order does not matter. Partial credit is given.';
+    enumDiv.appendChild(hint);
+    wrapper.appendChild(enumDiv);
+  }
+
+  // place for feedback
+  const feedback = document.createElement('div');
+  feedback.className = 'correct-answer';
+  feedback.id = `feedback-${idx}`;
+  wrapper.appendChild(feedback);
+
+  form.appendChild(wrapper);
+});
+
+/* ========== Utils ========== */
+function normalize(s){
+  return String(s || "").trim().toLowerCase().replace(/\s+/g,' ');
+}
+
+/* ========== Submit logic ========== */
+document.getElementById('submitBtn').addEventListener('click', function(e){
+  e.preventDefault();
+  evaluate();
+});
+
+document.getElementById('resetBtn').addEventListener('click', function(e){
+  e.preventDefault();
+  // Reset form inputs
+  document.querySelectorAll('input').forEach(i => {
+    if (i.type === 'radio') i.checked = false;
+    else i.value = '';
+  });
+  document.getElementById('summary').style.display='none';
+  // remove feedback
+  questions.forEach((_,i) => document.getElementById('feedback-'+i).innerHTML = '');
+  // scroll to top
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+function evaluate(){
+  let totalScore = 0;
+  const maxPoints = questions.length; // 50
+  // iterate questions
+  questions.forEach((q, idx) => {
+    let points = 0;
+    let userDisplay = '';
+    let correctDisplay = '';
+    if (q.type === 'mc') {
+      const sel = document.querySelector(`input[name="q${idx}"]:checked`);
+      const user = sel ? sel.value : '';
+      userDisplay = user ? user : '<em>No answer</em>';
+      correctDisplay = q.answer;
+      if (normalize(user) === normalize(q.answer)) { points = 1; totalScore += 1; }
+    }
+    else if (q.type === 'tf') {
+      const sel = document.querySelector(`input[name="q${idx}"]:checked`);
+      const user = sel ? sel.value : '';
+      userDisplay = user === 'T' ? 'True' : user === 'F' ? 'False' : '<em>No answer</em>';
+      correctDisplay = q.answer === 'T' ? 'True' : 'False';
+      if (user && user === q.answer) { points = 1; totalScore += 1; }
+    }
+    else if (q.type === 'id') {
+      const input = document.querySelector(`input[name="q${idx}"]`);
+      const user = input ? input.value.trim() : '';
+      userDisplay = user ? user : '<em>No answer</em>';
+      correctDisplay = q.answer;
+      if (normalize(user) === normalize(q.answer)) { points = 1; totalScore += 1; }
+    }
+    else if (q.type === 'enum') {
+      // gather user inputs
+      const userInputs = [];
+      for (let i=0; i<q.answer.length; i++){
+        const el = document.querySelector(`input[name="q${idx}_item_${i}"]`);
+        if (el && el.value.trim() !== '') userInputs.push(normalize(el.value));
+      }
+      userDisplay = userInputs.length ? userInputs.join(', ') : '<em>No answer</em>';
+      const normalizedCorrect = q.answer.map(a => normalize(a));
+      correctDisplay = q.answer.join(', ');
+
+      // count matches (avoid double-counting)
+      const matched = [];
+      let correctCount = 0;
+      userInputs.forEach(u => {
+        const matchIndex = normalizedCorrect.findIndex((c,i) => c === u && !matched.includes(i));
+        if (matchIndex !== -1) {
+          matched.push(matchIndex);
+          correctCount++;
+        }
+      });
+      // points = fraction correct (max 1)
+      points = correctCount / q.answer.length;
+      totalScore += points;
+    }
+
+    // feedback text for this question
+    const fb = document.getElementById('feedback-'+idx);
+    const ptsText = (Math.round(points*100)/100).toFixed(2).replace(/\.00$/,''); // pretty
+    const correctOrNot = (points >= 1 - 1e-9) ? `<span class="correct">✅ Correct</span>` :
+                           (points > 0 ? `<span class="correct">✔ Partial</span>` : `<span class="incorrect">❌ Incorrect</span>`);
+
+    fb.innerHTML = `
+      ${correctOrNot}
+      <div class="answer-line"><span class="muted">Your answer:</span> ${userDisplay}</div>
+      <div class="answer-line"><span class="muted">Correct answer(s):</span> ${correctDisplay}</div>
+      <div class="answer-line"><span class="perq-points">Points: ${ptsText} / 1</span></div>
+    `;
+  });
+
+  // final score rounding to 2 decimals, but display as x / 50
+  const scoreRounded = Math.round(totalScore * 100) / 100;
+  const summary = document.getElementById('summary');
+  summary.style.display = 'block';
+  summary.innerHTML = `<div class="score">Your total score: ${scoreRounded} / ${maxPoints}</div>
+                       <div class="small muted" style="margin-top:6px">Green = full, ✔ Partial = some points, Red = wrong. Enumeration questions give fractional points per correct item.</div>`;
+  // scroll to summary
+  summary.scrollIntoView({behavior:'smooth'});
+}
+</script>
+
+</body>
+</html>
